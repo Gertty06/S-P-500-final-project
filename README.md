@@ -17,8 +17,8 @@ sp500-ml-predictor/
 ├── config.py            shared settings: paths, split dates, seed      (Clinton)
 ├── run_pipeline.py      runs every step in order, saves results/        (Clinton)
 ├── src/
-│   ├── data.py          load + clean the raw CSV           DONE         (Phillip)
-│   ├── features.py      features + target                               (Phillip)
+│   ├── data.py          load + clean the raw CSV           DONE         (Philip)
+│   ├── features.py      features + target                               (Philip)
 │   ├── split.py         time-based train/test split, tuning folds       (Clinton)
 │   ├── evaluate.py      baseline model + shared scoring                 (Clinton)
 │   ├── linear_model.py  linear regression                               (Visula)
@@ -40,7 +40,7 @@ sp500-ml-predictor/
 | 6. Show | `plots.*`, `app/app.py` | PNG charts in `results/`; the app reads saved results and models |
 
 
-### Member 1: Data & Features Engineer — Phillip
+### Member 1: Data & Features Engineer — Philip
 **Owns:** `src/data.py` (done), `src/features.py`
 - Maintain `data.py`; refresh the dataset snapshot only when the team agrees.
 - Implement `make_target`, `make_features` and `build_dataset`.
