@@ -1,18 +1,40 @@
-"""Project-wide settings. Owner: Member 2 (ML Lead).
-
-Keep every setting the team shares here, so nobody hard-codes values
-inside the modules.
-"""
+"""Project-wide settings. Owner: Clinton (ML Lead)."""
 from pathlib import Path
 
+# ---------------------------------------------------------------- paths
 ROOT = Path(__file__).resolve().parent
 RAW_CSV = ROOT / "data" / "raw" / "data.csv"
 PROCESSED_DIR = ROOT / "data" / "processed"
+DATASET_CSV = PROCESSED_DIR / "dataset.csv"      # features + target table
 RESULTS_DIR = ROOT / "results"
 
 DATA_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
 
-# TODO(Member 2): add the shared settings the team agrees on, for example:
-#   - train/test split dates (project plan: train before 2010, test 2011 onward)
-#   - reporting lag for earnings and dividends
-#   - random seed
+# Files written by run_pipeline.py
+METRICS_CSV = RESULTS_DIR / "metrics.csv"
+PREDICTIONS_CSV = RESULTS_DIR / "predictions.csv"
+IMPORTANCE_CSV = RESULTS_DIR / "feature_importance.csv"
+COEFFICIENTS_CSV = RESULTS_DIR / "linear_coefficients.csv"
+EXPERIMENT_LOG = RESULTS_DIR / "experiment_log.csv"   # one row per model per run
+MODELS_FILE = RESULTS_DIR / "models.joblib"           # read by the app
+PLOT_PRED_VS_ACTUAL = RESULTS_DIR / "predicted_vs_actual.png"
+PLOT_IMPORTANCE = RESULTS_DIR / "feature_importance.png"
+
+# ---------------------------------------------------------------- data split
+# Decided at the team meeting. Dates are month starts, both ends included.
+# Months that fall between two sets (none at the moment) are left out.
+TRAIN_START, TRAIN_END = "1950-01-01", "2004-12-01"
+VAL_START, VAL_END = "2005-01-01", "2014-12-01"
+TEST_START, TEST_END = "2015-01-01", "2025-12-01"
+# Note: the dataset's economic columns stop in June 2023, so the test set
+# effectively ends at mid-2023 (the last month with a next-month return).
+
+# ---------------------------------------------------------------- features
+# Earnings and dividends are published months after the period they cover.
+# features.py should lag them by this many months so no future data leaks in.
+REPORTING_LAG_MONTHS = 3
+
+# ---------------------------------------------------------------- models
+RANDOM_SEED = 42
+N_TUNING_FOLDS = 5    # used by split.tuning_folds()
+
