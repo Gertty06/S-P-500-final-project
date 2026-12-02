@@ -38,3 +38,18 @@ REPORTING_LAG_MONTHS = 3
 RANDOM_SEED = 42
 N_TUNING_FOLDS = 5    # used by split.tuning_folds()
 
+
+def check_split_dates() -> None:
+    """Fail early if the split dates overlap or are out of order.
+
+    Called at the start of run_pipeline.py.
+    """
+    import pandas as pd
+
+    bounds = [pd.Timestamp(d) for d in
+              (TRAIN_START, TRAIN_END, VAL_START, VAL_END, TEST_START, TEST_END)]
+    if bounds != sorted(bounds):
+        raise ValueError("config.py split dates must run train -> validation -> test, "
+                         "with no overlaps")
+    if not (bounds[1] < bounds[2] and bounds[3] < bounds[4]):
+        raise ValueError("config.py: each set must end before the next one starts")
