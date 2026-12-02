@@ -25,7 +25,7 @@ sp500-ml-predictor/
 │   ├── plots.py         the plan's two charts                           (Visula)
 │   └── random_forest.py random forest + feature importance              (Jordan)
 ├── app/app.py           Streamlit app for users                         (Jordan)
-├── tests/               data tests (passing) + contract checks (skipped)
+├── tests/               data tests (passing) + feature checks (passing) + contract checks (skipped)
 ├── data/raw/data.csv    dataset snapshot, so everyone uses the same data
 └── results/             outputs written by run_pipeline.py
 ```
@@ -41,12 +41,12 @@ sp500-ml-predictor/
 
 
 ### Member 1: Data & Features Engineer — Philip
-**Owns:** `src/data.py` (done), `src/features.py`
+**Owns:** `src/data.py` (done), `src/features.py` (done)
 - Maintain `data.py`; refresh the dataset snapshot only when the team agrees.
-- Implement `make_target`, `make_features` and `build_dataset`.
-- Choose the features, and write a data dictionary below (name, meaning, how it's built).
-- Make sure no feature uses information from after month t, including reporting delays.
-- Enable the two feature checks in `tests/test_contracts.py`.
+- Implement `make_target`, `make_features` and `build_dataset`. (done)
+- Choose the features, and write a data dictionary below (name, meaning, how it's built). (done)
+- Make sure no feature uses information from after month t, including reporting delays. (done)
+- Enable the two feature checks in `tests/test_contracts.py`. (done)
 
 **Done when:** `build_dataset()` returns the agreed table, the data dictionary is written, and the feature tests pass.
 
@@ -92,7 +92,7 @@ sp500-ml-predictor/
 ```bash
 pip install -r requirements.txt
 python -m src.data          # prints a short data report (works now)
-python -m pytest -q         # data tests pass; contract checks are skipped for now
+python -m pytest -q         # data tests pass and contract checks pass
 python run_pipeline.py      # stops with NotImplementedError until steps 2-7 exist
 ```
 
@@ -102,4 +102,15 @@ To be written by Member 1.
 
 | Feature | Meaning | How it's built |
 |---|---|---|
-| | | |
+| `ret_1m` | One-month price momentum | `P(t) / P(t-1) - 1` |
+| `ret_3m` | Three-month price momentum | `P(t) / P(t-3) - 1` |
+| `ret_12m` | Twelve-month price momentum | `P(t) / P(t-12) - 1` |
+| `volatility_12m` | Recent market risk | Sample standard deviation of the last 12 monthly returns, ending at `t` (not annualized) |
+| `earnings_yield` | Lagged reported earnings relative to current price | `earnings(t-L) / P(t)` |
+| `dividend_yield` | Lagged reported dividends relative to current price | `dividend(t-L) / P(t)` |
+| `inflation_12m` | Year-over-year inflation using lagged CPI | `CPI(t-1) / CPI(t-13) - 1` |
+| `long_rate` | Previous month's long-term interest rate | `long_rate(t-1)`, in the source's percentage-point units |
+| `pe10_lagged` | Lagged cyclically adjusted price-to-earnings ratio | `PE10(t-L)` |
+| `next_ret` (target, not a feature) | Next month's price return | `P(t+1) / P(t) - 1` |
+
+Returns, volatility, yields and inflation are decimal fractions (0.05 means 5%); PE10 is a ratio. The target excludes dividends and uses the dataset's monthly price observations rather than month-end closing prices.
