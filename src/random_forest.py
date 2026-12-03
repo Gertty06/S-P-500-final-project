@@ -29,14 +29,15 @@ def tune_forest(X_train, y_train):
     split.tuning_folds() on the training years only. Return the best model.
     """
     base = RandomForestRegressor(
+        n_estimators=1000,
         random_state=config.RANDOM_SEED,
         n_jobs=-2,
     )
     param_grid = {
-        "n_estimators": [100, 300],
-        "max_depth": [2, 3, 5, 8],
-        "min_samples_leaf": [10, 20, 40],
-        "max_features": ["sqrt", 1.0],
+        "max_depth": [6],
+        "min_samples_leaf": [15],
+        "max_features": [1.0],
+        "max_samples": [0.9]
     }
     search = GridSearchCV(
         base,
